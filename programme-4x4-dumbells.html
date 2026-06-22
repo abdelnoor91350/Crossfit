@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reprise">
+<title>Reprise — 4 sem. × 4 jours</title>
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Reprise%22%2C%22short_name%22%3A%22Reprise%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f1115%22%2C%22theme_color%22%3A%22%230f1115%22%7D">
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel-2:#1d212b; --line:#2a2f3a;
+    --ink:#f2f4f8; --muted:#9aa3b2; --dim:#6b7383;
+    --accent:#d8ff3e; --accent-ink:#0f1115; --warn:#ff7a59;
+    --r:14px;
+    --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    --mono:"SF Mono",ui-monospace,"Roboto Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.45;
+    padding-bottom:env(safe-area-inset-bottom);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:640px;margin:0 auto;padding:0 16px 130px}
+
+  header{position:sticky;top:0;z-index:20;background:rgba(15,17,21,.82);
+    backdrop-filter:saturate(140%) blur(12px);
+    padding:calc(env(safe-area-inset-top) + 14px) 16px 12px;border-bottom:1px solid var(--line)}
+  .head-in{max-width:640px;margin:0 auto}
+  .eyebrow{font:600 11px/1 var(--mono);letter-spacing:.18em;color:var(--accent);text-transform:uppercase}
+  h1{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:7px 0 2px}
+  .sub{color:var(--muted);font-size:13px}
+
+  .tabs{display:flex;gap:8px;margin-top:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--muted);
+    border-radius:11px;padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer;transition:.15s;
+    display:flex;flex-direction:column;gap:2px;min-width:62px;text-align:left}
+  .tab small{font:600 10px/1 var(--mono);letter-spacing:.1em;color:var(--dim)}
+  .tab.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .tab.active small{color:rgba(15,17,21,.6)}
+  .days{display:flex;gap:7px;margin-top:9px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .days::-webkit-scrollbar{display:none}
+  .dtab{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--muted);
+    border-radius:10px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;transition:.15s;
+    white-space:nowrap;display:flex;align-items:center;gap:6px}
+  .dtab .dot{width:6px;height:6px;border-radius:99px;background:var(--line)}
+  .dtab.done .dot{background:var(--accent)}
+  .dtab.active{background:var(--panel-2);color:var(--ink);border-color:var(--accent)}
+
+  .intro{background:linear-gradient(150deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:18px 0 8px}
+  .intro .tag{font:600 10px/1 var(--mono);letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
+  .intro .ttl{font-size:18px;font-weight:800;margin:7px 0 4px;letter-spacing:-.01em}
+  .intro p{margin:0;color:var(--muted);font-size:13.5px}
+  .effort{display:inline-flex;align-items:center;gap:7px;margin-top:11px;font-size:12px;color:var(--dim);font-family:var(--mono)}
+  .bar{display:flex;gap:3px}
+  .bar i{width:12px;height:6px;border-radius:2px;background:var(--line);font-style:normal}
+  .bar i.on{background:var(--accent)}
+
+  .prog{display:flex;align-items:center;gap:10px;margin:14px 0 6px}
+  .track{flex:1;height:7px;background:var(--panel);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+  .fill{height:100%;width:0;background:var(--accent);transition:width .35s ease}
+  .pct{font:600 12px/1 var(--mono);color:var(--muted);min-width:38px;text-align:right}
+
+  .block{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-top:12px;overflow:hidden}
+  .bhead{display:flex;align-items:center;gap:12px;padding:14px 15px;cursor:pointer;user-select:none}
+  .bnum{font:700 12px/1 var(--mono);color:var(--dim);min-width:20px}
+  .btitle{flex:1}
+  .btitle .n{font-size:15px;font-weight:700}
+  .btitle .d{font-size:12px;color:var(--dim);margin-top:1px;font-family:var(--mono)}
+  .chev{color:var(--dim);transition:transform .2s;font-size:13px}
+  .block.open .chev{transform:rotate(90deg)}
+  .bbody{display:none;padding:0 15px 6px;border-top:1px solid var(--line)}
+  .block.open .bbody{display:block}
+  .note{color:var(--muted);font-size:13px;margin:12px 0 4px}
+
+  .item{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+  .item:first-child{border-top:none}
+  .cb{flex:0 0 auto;width:23px;height:23px;border:1.5px solid var(--line);border-radius:7px;margin-top:1px;
+    display:grid;place-items:center;cursor:pointer;transition:.12s;background:transparent}
+  .cb.on{background:var(--accent);border-color:var(--accent)}
+  .cb svg{width:13px;height:13px;opacity:0;transition:.12s}
+  .cb.on svg{opacity:1}
+  .itxt{flex:1;font-size:14px}
+  .item.done .itxt{color:var(--dim);text-decoration:line-through}
+  .itxt .meta{display:block;color:var(--dim);font-size:12px;font-family:var(--mono);margin-top:2px}
+  .timer-btn{flex:0 0 auto;border:1px solid var(--line);background:var(--panel-2);color:var(--accent);
+    border-radius:9px;padding:6px 10px;font:600 12px/1 var(--mono);cursor:pointer;display:flex;align-items:center;gap:5px}
+  .timer-btn:active{transform:scale(.96)}
+
+  .overlay{position:fixed;inset:0;background:rgba(8,9,12,.86);backdrop-filter:blur(6px);
+    display:none;place-items:center;z-index:50;padding:24px}
+  .overlay.show{display:grid}
+  .tcard{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:30px 26px;text-align:center;width:100%;max-width:340px}
+  .tlabel{font:600 12px/1 var(--mono);letter-spacing:.12em;color:var(--accent);text-transform:uppercase}
+  .tnum{font:800 64px/1 var(--mono);letter-spacing:-.02em;margin:16px 0;font-variant-numeric:tabular-nums}
+  .tnum.warn{color:var(--warn)}
+  .tctrl{display:flex;gap:10px;justify-content:center}
+  .tctrl button{flex:1;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);
+    border-radius:11px;padding:13px;font-size:14px;font-weight:700;cursor:pointer}
+  .tctrl button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+  footer{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(15,17,21,.9);
+    backdrop-filter:blur(12px);border-top:1px solid var(--line);
+    padding:12px 16px calc(env(safe-area-inset-bottom) + 12px)}
+  .foot-in{max-width:640px;margin:0 auto;display:flex;gap:10px}
+  .foot-in button{flex:1;border-radius:11px;padding:13px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid var(--line)}
+  .reset{background:transparent;color:var(--muted)}
+  .next{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .tip{font-size:12px;color:var(--dim);margin:18px 4px 0;line-height:1.5;border-left:2px solid var(--line);padding-left:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-in">
+    <div class="eyebrow">Reprise · 4 sem × 4 jours</div>
+    <h1>Mix CrossFit</h1>
+    <div class="sub">Hyrox-friendly · progressif · allure maîtrisée</div>
+    <div class="tabs" id="weeks"></div>
+    <div class="days" id="dayTabs"></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="intro" id="intro"></div>
+  <div class="prog">
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <div class="pct" id="pct">0%</div>
+  </div>
+  <div id="blocks"></div>
+  <p class="tip">4 séances par semaine, espace-les d'au moins un jour de repos quand tu peux. Garde une marge : si fatigue, mauvais sommeil ou courbatures fortes, refais la semaine précédente plutôt que de pousser. Ne change qu'une variable à la fois.</p>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="tcard">
+    <div class="tlabel" id="tlabel">Minuteur</div>
+    <div class="tnum" id="tnum">00:00</div>
+    <div class="tctrl">
+      <button id="tToggle" class="primary">Pause</button>
+      <button id="tClose">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-in">
+    <button class="reset" id="resetBtn">Réinit. ce jour</button>
+    <button class="next" id="nextBtn">Jour suivant →</button>
+  </div>
+</footer>
+
+<script>
+const wu=(min,extra=[])=>({n:"Échauffement",d:min+" min",note:"En douceur, on monte la température et on réveille les épaules/hanches.",items:[
+  {t:"Bike erg ou écho bike, tranquille",m:"3 min",timer:180},
+  {t:"Mobilité : épaules, hanches, chevilles + 10 air squats",m:"~2 min",timer:120},
+  ...extra
+]});
+const cd=(items=[])=>({n:"Retour au calme",d:"5 min",items:[
+  {t:"Bike ou marche très lent",m:"2 min",timer:120},
+  {t:"Étirements : quadris, ischios, épaules, dos",m:"~3 min",timer:180},
+  ...items
+]});
+// Note matériel : DB = dumbells (paire moyenne), KB = kettlebell. Charges modérées, mouvement propre avant tout.
+
+const DATA=[
+  /* ============ SEMAINE 1 — REPRISE (effort 6) ============ */
+  {label:"S1",name:"Reprise",effort:6,days:[
+    {tag:"Jour 1",name:"Cardio fondation",intro:"Majorité cardio, allure conversation. On réveille la machine et on glisse un peu de DB léger.",effort:6,blocks:[
+      wu(8,[{t:"5 goblet squats (KB) + 8 swings légers, ×2",m:"~3 min"}]),
+      {n:"Bloc 1 — Cardio continu",d:"16 min",note:"En boucle, modéré. Tu dois pouvoir parler.",items:[
+        {t:"300 m rameur"},{t:"300 m skierg"},{t:"Écho bike",m:"1 min",timer:60},
+        {t:"Boucle pendant 16 min",m:"timer",timer:960}]},
+      {n:"Récup",d:"3 min",items:[{t:"Marche, eau, respiration",m:"3 min",timer:180}]},
+      {n:"Bloc 2 — Renfo doux DB/KB",d:"~8 min",note:"3 tours tranquilles, charge légère.",items:[
+        {t:"10 goblet squats (KB ou 1 DB)"},{t:"8 DB push press (haltères épaules → au-dessus)"},
+        {t:"30 s planche"},{t:"3 tours",m:"~8 min",timer:480}]},
+      cd()]},
+    {tag:"Jour 2",name:"Renfo CrossFit léger",intro:"Découverte des mouvements DB/KB nommés en circuit. Charge légère, technique propre.",effort:6,blocks:[
+      wu(8,[{t:"8 swings + 6 goblet squats, ×2",m:"~3 min"}]),
+      {n:"Bloc 1 — AMRAP léger",d:"15 min",note:"3 tours max, pause 30-45 s entre tours.",items:[
+        {t:"10 DB goblet squats"},{t:"8 renegade rows (1 DB/main, en planche)"},
+        {t:"12 KB swings"},{t:"AMRAP 15 min",m:"timer",timer:900}]},
+      {n:"Récup",d:"3 min",items:[{t:"Pause active",m:"3 min",timer:180}]},
+      {n:"Bloc 2 — Cardio doux",d:"6 min",items:[
+        {t:"Bike erg",m:"1 min",timer:60},{t:"Skierg",m:"1 min",timer:60},{t:"×3"}]},
+      cd()]},
+    {tag:"Jour 3",name:"Intervalles cardio",intro:"Surtout du cardio en intervalles très accessibles. Effort puis vraie récup.",effort:6,blocks:[
+      wu(8),
+      {n:"Bloc 1 — Intervalles machines",d:"~16 min",note:"1 min effort modéré / 1 min facile. Change de machine à chaque round.",items:[
+        {t:"Round rameur (1 min on / 1 min off)"},{t:"Round skierg"},{t:"Round bike erg"},
+        {t:"4 cycles complets",m:"timer",timer:960}]},
+      {n:"Récup",d:"3 min",items:[{t:"Pause active",m:"3 min",timer:180}]},
+      {n:"Bloc 2 — Finisher DB/KB",d:"~6 min",items:[
+        {t:"10 KB swings + 8 DB thrusters (squat + press), ×3",m:"~6 min",timer:360}]},
+      cd()]},
+    {tag:"Jour 4",name:"Mix complet léger",intro:"On assemble cardio + DB/KB dans un format CrossFit doux. Séance bilan de la semaine.",effort:6,blocks:[
+      wu(8,[{t:"Activation : air squats, swings, push press ×2",m:"~3 min"}]),
+      {n:"Bloc 1 — Chipper léger",d:"~13 min",note:"Une fois, dans l'ordre, sans te presser.",items:[
+        {t:"300 m rameur"},{t:"15 DB goblet squats"},{t:"300 m skierg"},
+        {t:"12 KB swings"},{t:"10 DB push press"},{t:"Chrono indicatif",m:"timer",timer:780}]},
+      {n:"Récup",d:"3 min",items:[{t:"Pause active",m:"3 min",timer:180}]},
+      {n:"Bloc 2 — AMRAP court",d:"8 min",note:"Allure contrôlée.",items:[
+        {t:"8 DB snatch (4/bras, sol → au-dessus)"},{t:"10 KB swings"},{t:"200 m bike erg"},
+        {t:"AMRAP 8 min",m:"timer",timer:480}]},
+      cd()]},
+  ]},
+
+  /* ============ SEMAINE 2 — ON ALLONGE (effort 7) ============ */
+  {label:"S2",name:"On allonge",effort:7,days:[
+    {tag:"Jour 1",name:"Cardio fondation +",intro:"Cardio plus long, récup raccourcie. Renfo DB/KB en complément.",effort:7,blocks:[
+      wu(8,[{t:"5 goblet squats + 8 swings, ×2",m:"~3 min"}]),
+      {n:"Bloc 1 — Cardio continu",d:"19 min",note:"+100 m par machine vs S1.",items:[
+        {t:"400 m rameur"},{t:"400 m skierg"},{t:"Écho bike",m:"1 min",timer:60},
+        {t:"Boucle 19 min",m:"timer",timer:1140}]},
+      {n:"Récup",d:"2 min",items:[{t:"Pause active",m:"2 min",timer:120}]},
+      {n:"Bloc 2 — Renfo DB/KB",d:"~9 min",note:"3-4 tours.",items:[
+        {t:"12 goblet squats"},{t:"10 DB push press"},{t:"40 s planche"},
+        {t:"3-4 tours",m:"timer",timer:540}]},
+      cd()]},
+    {tag:"Jour 2",name:"Renfo CrossFit",intro:"Circuit DB/KB plus long, on vise un tour de plus que S1.",effort:7,blocks:[
+      wu(8,[{t:"8 swings + 6 goblet squats, ×2",m:"~3 min"}]),
+      {n:"Bloc 1 — AMRAP",d:"16 min",note:"Vise 4 tours. Pause 30 s entre tours.",items:[
+        {t:"12 DB goblet squats"},{t:"10 renegade rows"},{t:"14 KB swings"},
+        {t:"150 m rameur"},{t:"AMRAP 16 min",m:"timer",timer:960}]},
+      {n:"Récup",d:"2 min",items:[{t:"Pause active",m:"2 min",timer:120}]},
+      {n:"Bloc 2 — Cardio doux",d:"~8 min",items:[
+        {t:"Bike erg",m:"1 min",timer:60},{t:"Skierg",m:"1 min",timer:60},{t:"×4"}]},
+      cd()]},
+    {tag:"Jour 3",name:"Intervalles +",intro:"Cardio dominant, un cycle de plus et effort un peu plus franc.",effort:7,blocks:[
+      wu(8),
+      {n:"Bloc 1 — Intervalles machines",d:"~20 min",note:"1 min soutenu / 1 min facile. Change de machine par round.",items:[
+        {t:"Round rameur"},{t:"Round skierg"},{t:"Round bike erg"},
+        {t:"5 cycles complets",m:"timer",timer:1200}]},
+      {n:"Récup",d:"2 min",items:[{t:"Pause active",m:"2 min",timer:120}]},
+      {n:"Bloc 2 — Finisher DB/KB",d:"~8 min",items:[
+        {t:"12 swings + 10 DB thrusters, ×4",m:"timer",timer:480}]},
+      cd()]},
+    {tag:"Jour 4",name:"Mix complet",intro:"Chipper rallongé + AMRAP DB/KB. La grosse séance de la semaine.",effort:7,blocks:[
+      wu(8,[{t:"Activation ×2",m:"~3 min"}]),
+      {n:"Bloc 1 — Chipper",d:"~16 min",note:"Une fois, dans l'ordre. Note ton temps.",items:[
+        {t:"400 m rameur"},{t:"20 DB goblet squats"},{t:"400 m skierg"},
+        {t:"18 KB swings"},{t:"12 DB push press"},{t:"Bike erg",m:"2 min",timer:120},
+        {t:"Chrono global",m:"timer",timer:960}]},
+      {n:"Récup",d:"2 min",items:[{t:"Pause active",m:"2 min",timer:120}]},
+      {n:"Bloc 2 — AMRAP",d:"10 min",items:[
+        {t:"10 DB snatch (5/bras)"},{t:"12 KB swings"},{t:"250 m bike erg"},
+        {t:"AMRAP 10 min",m:"timer",timer:600}]},
+      cd()]},
+  ]},
+
+  /* ============ SEMAINE 3 — ON DENSIFIE (effort 7.5) ============ */
+  {label:"S3",name:"On densifie",effort:7.5,days:[
+    {tag:"Jour 1",name:"Cardio chrono",intro:"On note les distances pour se comparer. Renfo DB/KB un cran au-dessus.",effort:7.5,blocks:[
+      wu(8,[{t:"Activation : goblet squats, swings, push press ×2",m:"~3 min"}]),
+      {n:"Bloc 1 — Cardio chrono",d:"19 min",note:"Note ta distance totale, essaie de battre S2.",items:[
+        {t:"400 m rameur"},{t:"400 m skierg"},{t:"Écho bike",m:"1 min",timer:60},
+        {t:"Boucle 19 min — note la distance",m:"timer",timer:1140}]},
+      {n:"Récup",d:"2 min",items:[{t:"Pause active",m:"2 min",timer:120}]},
+      {n:"Bloc 2 — Renfo DB/KB",d:"~10 min",items:[
+        {t:"14 goblet squats"},{t:"12 DB push press"},{t:"45 s planche"},
+        {t:"4 tours",m:"timer",timer:600}]},
+      cd()]},
+    {tag:"Jour 2",name:"Renfo densifié",intro:"Plus de reps, on ajoute les DB thrusters (mouvement complet squat+press).",effort:7.5,blocks:[
+      wu(8,[{t:"Activation ×2",m:"~3 min"}]),
+      {n:"Bloc 1 — AMRAP",d:"17 min",note:"Vise 4-5 tours.",items:[
+        {t:"12 DB thrusters"},{t:"10 renegade rows"},{t:"16 KB swings"},
+        {t:"200 m rameur"},{t:"AMRAP 17 min",m:"timer",timer:1020}]},
+      {n:"Récup",d:"2 min",items:[{t:"Pause active",m:"2 min",timer:120}]},
+      {n:"Bloc 2 — Cardio",d:"~10 min",items:[
+        {t:"Bike erg",m:"90 s",timer:90},{t:"Skierg",m:"90 s",timer:90},{t:"×3"}]},
+      cd()]},
+    {tag:"Jour 3",name:"Intervalles soutenus",intro:"Cardio dominant, le ratio change : l'effort dure plus que la récup.",effort:8,blocks:[
+      wu(8),
+      {n:"Bloc 1 — Intervalles 90/60",d:"~20 min",note:"90 s effort soutenu / 60 s facile. Change de machine par round.",items:[
+        {t:"Round rameur"},{t:"Round skierg"},{t:"Round bike erg"},
+        {t:"5 cycles complets",m:"timer",timer:1200}]},
+      {n:"Récup",d:"2 min",items:[{t:"Pause active",m:"2 min",timer:120}]},
+      {n:"Bloc 2 — Finisher DB/KB",d:"~9 min",items:[
+        {t:"15 swings + 10 DB snatch + 8 goblet squats, ×4",m:"timer",timer:540}]},
+      cd()]},
+    {tag:"Jour 4",name:"Mix dense",intro:"Chipper costaud + AMRAP. Tu enchaînes cardio et DB/KB sans casser le rythme.",effort:8,blocks:[
+      wu(8,[{t:"Activation ×3",m:"~4 min"}]),
+      {n:"Bloc 1 — Chipper",d:"~18 min",note:"Une fois, dans l'ordre. Note ton temps.",items:[
+        {t:"400 m rameur"},{t:"30 DB goblet squats"},{t:"400 m skierg"},
+        {t:"25 KB swings"},{t:"Écho bike",m:"2 min",timer:120},
+        {t:"15 DB thrusters"},{t:"Chrono global",m:"timer",timer:1080}]},
+      {n:"Récup",d:"2 min",items:[{t:"Pause active",m:"2 min",timer:120}]},
+      {n:"Bloc 2 — AMRAP",d:"10 min",items:[
+        {t:"12 DB snatch (6/bras)"},{t:"14 KB swings"},{t:"250 m bike erg"},
+        {t:"AMRAP 10 min",m:"timer",timer:600}]},
+      cd()]},
+  ]},
+
+  /* ============ SEMAINE 4 — TEST DE FORME (effort 8) ============ */
+  {label:"S4",name:"Test de forme",effort:8,days:[
+    {tag:"Jour 1",name:"Cardio record",intro:"Tu pousses un peu pour mesurer tes progrès vs S1. Note tout.",effort:8,blocks:[
+      wu(10,[{t:"Activation progressive ×2-3",m:"~4 min"}]),
+      {n:"Bloc 1 — Cardio chrono",d:"20 min",note:"Allure soutenue mais tenable. Compare à S1/S3.",items:[
+        {t:"400 m rameur"},{t:"400 m skierg"},{t:"Écho bike",m:"1 min",timer:60},
+        {t:"Boucle 20 min — note la distance",m:"timer",timer:1200}]},
+      {n:"Récup",d:"2 min",items:[{t:"Pause active",m:"2 min",timer:120}]},
+      cd()]},
+    {tag:"Jour 2",name:"Renfo pic",intro:"Volume max de renfo DB/KB du cycle. Mouvement propre jusqu'au dernier rep.",effort:8,blocks:[
+      wu(8,[{t:"Activation ×2",m:"~3 min"}]),
+      {n:"Bloc 1 — AMRAP",d:"18 min",note:"Vise 5 tours propres.",items:[
+        {t:"15 DB thrusters"},{t:"12 renegade rows"},{t:"18 KB swings"},
+        {t:"200 m rameur"},{t:"AMRAP 18 min",m:"timer",timer:1080}]},
+      {n:"Récup",d:"2 min",items:[{t:"Pause active",m:"2 min",timer:120}]},
+      cd()]},
+    {tag:"Jour 3",name:"Intervalles test",intro:"Cardio nerveux. C'est le jour où tu as le droit de vraiment piquer.",effort:8.5,blocks:[
+      wu(10),
+      {n:"Bloc 1 — Intervalles 2/1",d:"~18 min",note:"2 min effort fort / 1 min facile. Change de machine par round.",items:[
+        {t:"Round rameur"},{t:"Round skierg"},{t:"Round bike erg"},
+        {t:"6 cycles",m:"timer",timer:1080}]},
+      {n:"Récup",d:"2 min",items:[{t:"Pause active",m:"2 min",timer:120}]},
+      cd()]},
+    {tag:"Jour 4",name:"Chipper bilan",intro:"Le grand chipper for time, cardio + DB/KB. Chronomètre-le : ton repère pour la suite.",effort:8.5,blocks:[
+      wu(12,[{t:"Activation complète ×3",m:"~5 min"}]),
+      {n:"Chipper — for time",d:"~20-24 min",note:"Tout dans l'ordre, une seule fois. Lance le chrono et garde-le tournant.",items:[
+        {t:"500 m rameur"},{t:"30 DB goblet squats"},{t:"500 m skierg"},
+        {t:"30 KB swings"},{t:"Écho bike",m:"2 min",timer:120},
+        {t:"20 DB thrusters"},{t:"500 m bike erg"},{t:"15 DB snatch"},
+        {t:"Chrono global (note ton temps)",m:"timer",timer:1500}]},
+      cd([{t:"Tu as bouclé le cycle 💪"}])]},
+  ]},
+];
+
+const KEY="reprise_4x4_v1";
+let state=load();
+let cw=state.cw??0, cd_=state.cd??0;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{checks:{},cw:0,cd:0}}catch(e){return{checks:{},cw:0,cd:0}}}
+function save(){state.cw=cw;state.cd=cd_;localStorage.setItem(KEY,JSON.stringify(state));}
+function k(w,d,b,i){return w+":"+d+":"+b+":"+i;}
+
+const $=s=>document.querySelector(s);
+const weeksEl=$("#weeks"),dayTabsEl=$("#dayTabs"),introEl=$("#intro"),blocksEl=$("#blocks"),fillEl=$("#fill"),pctEl=$("#pct");
+
+function dayStat(w,d){let t=0,n=0;DATA[w].days[d].blocks.forEach((b,bi)=>b.items.forEach((it,ii)=>{t++;if(state.checks[k(w,d,bi,ii)])n++;}));return{t,n,done:t>0&&n===t};}
+function weekDone(w){return DATA[w].days.every((_,d)=>dayStat(w,d).done);}
+
+function renderWeeks(){
+  weeksEl.innerHTML="";
+  DATA.forEach((wk,i)=>{
+    const b=document.createElement("button");
+    b.className="tab"+(i===cw?" active":"")+(weekDone(i)?" complete":"");
+    b.innerHTML=`<small>SEM ${i+1}</small>${wk.name}`;
+    b.onclick=()=>{cw=i;cd_=0;save();renderAll();window.scrollTo({top:0,behavior:"smooth"});};
+    weeksEl.appendChild(b);
+  });
+}
+function renderDays(){
+  dayTabsEl.innerHTML="";
+  DATA[cw].days.forEach((dy,i)=>{
+    const b=document.createElement("button");
+    b.className="dtab"+(i===cd_?" active":"")+(dayStat(cw,i).done?" done":"");
+    b.innerHTML=`<span class="dot"></span>${dy.tag}`;
+    b.onclick=()=>{cd_=i;save();renderAll();window.scrollTo({top:0,behavior:"smooth"});};
+    dayTabsEl.appendChild(b);
+  });
+}
+function renderIntro(){
+  const dy=DATA[cw].days[cd_];
+  const full=Math.round(dy.effort);let bars="";
+  for(let i=1;i<=10;i++)bars+=`<i class="${i<=full?'on':''}"></i>`;
+  introEl.innerHTML=`<div class="tag">${DATA[cw].name} · ${dy.tag}</div>
+    <div class="ttl">${dy.name}</div><p>${dy.intro}</p>
+    <div class="effort">Effort <span class="bar">${bars}</span> ${dy.effort}/10</div>`;
+}
+function renderBlocks(){
+  const dy=DATA[cw].days[cd_];blocksEl.innerHTML="";
+  dy.blocks.forEach((b,bi)=>{
+    const block=document.createElement("div");block.className="block open";
+    const items=b.items.map((it,ii)=>{
+      const on=!!state.checks[k(cw,cd_,bi,ii)];
+      const timer=it.timer?`<button class="timer-btn" data-sec="${it.timer}" data-label="${(it.t).replace(/"/g,'')}">▶ ${fmt(it.timer)}</button>`:"";
+      const meta=it.m?`<span class="meta">${it.m}</span>`:"";
+      return `<div class="item ${on?'done':''}" data-b="${bi}" data-i="${ii}">
+        <div class="cb ${on?'on':''}" role="checkbox" aria-checked="${on}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#0f1115" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        </div><div class="itxt">${it.t}${meta}</div>${timer}</div>`;
+    }).join("");
+    block.innerHTML=`<div class="bhead"><div class="bnum">${String(bi+1).padStart(2,'0')}</div>
+      <div class="btitle"><div class="n">${b.n}</div><div class="d">${b.d}</div></div>
+      <div class="chev">▶</div></div>
+      <div class="bbody">${b.note?`<p class="note">${b.note}</p>`:""}${items}</div>`;
+    blocksEl.appendChild(block);
+    block.querySelector(".bhead").onclick=()=>block.classList.toggle("open");
+    block.querySelectorAll(".item").forEach(row=>{
+      const cb=row.querySelector(".cb");
+      const toggle=e=>{if(e.target.closest(".timer-btn"))return;
+        const key=k(cw,cd_,+row.dataset.b,+row.dataset.i);
+        state.checks[key]=!state.checks[key];save();
+        row.classList.toggle("done",state.checks[key]);
+        cb.classList.toggle("on",state.checks[key]);
+        updateProgress();renderDays();renderWeeks();};
+      cb.onclick=toggle;row.querySelector(".itxt").onclick=toggle;});
+    block.querySelectorAll(".timer-btn").forEach(btn=>btn.onclick=()=>startTimer(+btn.dataset.sec,btn.dataset.label));
+  });
+}
+function updateProgress(){const s=dayStat(cw,cd_);const p=s.t?Math.round(s.n/s.t*100):0;fillEl.style.width=p+"%";pctEl.textContent=p+"%";}
+function renderAll(){renderWeeks();renderDays();renderIntro();renderBlocks();updateProgress();}
+
+let tInt=null,tLeft=0,tRunning=false;
+const overlay=$("#overlay"),tnum=$("#tnum"),tlabel=$("#tlabel"),tToggle=$("#tToggle");
+function fmt(s){const m=Math.floor(s/60),x=s%60;return String(m).padStart(2,'0')+":"+String(x).padStart(2,'0');}
+function paint(){tnum.textContent=fmt(tLeft);tnum.classList.toggle("warn",tLeft<=10);}
+function startTimer(sec,label){tLeft=sec;tlabel.textContent=label||"Minuteur";paint();
+  overlay.classList.add("show");tRunning=true;tToggle.textContent="Pause";clearInterval(tInt);
+  tInt=setInterval(()=>{if(!tRunning)return;tLeft--;paint();if(tLeft<=0){clearInterval(tInt);tRunning=false;ding();}},1000);}
+function ding(){tnum.textContent="Fini ✓";if(navigator.vibrate)navigator.vibrate([200,80,200]);
+  try{const c=new(window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator(),g=c.createGain();
+    o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.15;o.start();
+    setTimeout(()=>o.frequency.value=1320,180);setTimeout(()=>{o.stop();c.close();},420);}catch(e){}}
+tToggle.onclick=()=>{tRunning=!tRunning;tToggle.textContent=tRunning?"Pause":"Reprendre";};
+$("#tClose").onclick=()=>{clearInterval(tInt);tRunning=false;overlay.classList.remove("show");};
+overlay.onclick=e=>{if(e.target===overlay){clearInterval(tInt);tRunning=false;overlay.classList.remove("show");}};
+
+$("#resetBtn").onclick=()=>{if(!confirm("Décocher tous les éléments de ce jour ?"))return;
+  DATA[cw].days[cd_].blocks.forEach((b,bi)=>b.items.forEach((it,ii)=>delete state.checks[k(cw,cd_,bi,ii)]));
+  save();renderAll();};
+$("#nextBtn").onclick=()=>{
+  if(cd_<DATA[cw].days.length-1){cd_++;}
+  else{cw=(cw+1)%DATA.length;cd_=0;}
+  save();renderAll();window.scrollTo({top:0,behavior:"smooth"});};
+
+renderAll();
+</script>
+</body>
+</html>
